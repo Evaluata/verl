@@ -103,6 +103,12 @@ def default_compute_score(
 
         res = search_r1_like_qa_em.compute_score(solution_str, ground_truth)
 
+    # custom to point to IF
+    elif data_source in ["dolci_zero_rl_if"]:
+        from . import dolci_zero_rl_if
+
+        res = dolci_zero_rl_if.compute_score(solution_str, ground_truth, "loose") # TODO: to try strict later, for now try loose
+
     else:
         raise NotImplementedError(f"Reward function is not implemented for {data_source=}")
 

@@ -1,0 +1,43 @@
+# GenRM (Generative Reward Model) Configuration
+# For models like nvidia/Qwen3-Nemotron-32B-GenRM-Principle
+
+defaults:
+  # Inherit from base reward_model config
+  - reward_model
+  - _self_
+
+# Use 'genrm' strategy to select GenRMWorker
+strategy: genrm
+
+# GenRM-specific model configuration
+model:
+  # Model path (HuggingFace hub or local path)
+  path: nvidia/Qwen3-Nemotron-32B-GenRM-Principle
+
+  # Trust remote code (required for Qwen models)
+  trust_remote_code: True
+
+  # The evaluation principle used by GenRM
+  # Common options: "correctness", "helpfulness", "harmlessness", "honesty"
+  principle: helpfulness
+
+  # Token IDs for Yes/No (auto-detected if null)
+  # For Qwen3-Nemotron models: yes=7414, no=2308
+  yes_token_id: 7414
+  no_token_id: 2308
+
+  # Maximum tokens to generate (1 is NOT sufficient for Yes/No)
+  max_new_tokens: 2048
+
+  # Input tokenizer path (for decoding policy model outputs)
+  # Set to null if same as GenRM tokenizer
+  input_tokenizer: ${actor_rollout_ref.model.path}
+
+  # Whether to use shared memory for model loading
+  use_shm: False
+
+# Micro batch size per GPU (reduce if OOM)
+micro_batch_size_per_gpu: 4
+
+# NCCL timeout in seconds
+nccl_timeout: 1800

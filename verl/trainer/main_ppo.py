@@ -204,21 +204,30 @@ class TaskRunner:
 
         if config.reward_model.enable:
             use_legacy_worker_impl = config.trainer.get("use_legacy_worker_impl", "auto")
-            if use_legacy_worker_impl in ["auto", "enable"]:
+
+            # Check for GenRM strategy first
+            if config.reward_model.strategy == "genrm":
+                from verl.workers.genrm_worker import GenRMWorker
+                print("Using GenRM (Generative Reward Model) worker")
+            elif use_legacy_worker_impl in ["auto", "enable"]:
                 if config.reward_model.strategy in {"fsdp", "fsdp2"}:
                     from verl.workers.fsdp_workers import RewardModelWorker
                 elif config.reward_model.strategy == "megatron":
                     from verl.workers.megatron_workers import RewardModelWorker
                 else:
-                    raise NotImplementedError
+                    raise NotImplementedError(f"Unknown strategy: {config.reward_model.strategy}")
             elif use_legacy_worker_impl == "disable":
                 from verl.workers.roles import RewardModelWorker
-
                 print("Using new worker implementation")
             else:
                 raise ValueError(f"Invalid use_legacy_worker_impl: {use_legacy_worker_impl}")
 
-            self.role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
+            # Select the correct worker class
+            if config.reward_model.strategy == "genrm":
+                self.role_worker_mapping[Role.RewardModel] = ray.remote(GenRMWorker)
+            else:
+                self.role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
+
             if config.reward_model.enable_resource_pool:
                 self.mapping[Role.RewardModel] = "reward_pool"
             else:

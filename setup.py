@@ -66,7 +66,8 @@ extras_require = {
     "gpu": GPU_REQUIRES,
     "math": MATH_REQUIRES,
     "vllm": VLLM_REQUIRES,
-    "sglang": SGLANG_REQUIRES,
+    # "sglang": SGLANG_REQUIRES, # NOTE: vLLM and SGLang is mutually incompatible, and Python 3.10 must be used.
+    # NOTE: need to uv pip install trl, flash-attn (--no-build-isolation), zmq, vllm==0.11.0, qwen-vl-utils
     "trl": TRL_REQUIRES,
     "mcore": MCORE_REQUIRES,
     "transferqueue": TRANSFERQUEUE_REQUIRES,

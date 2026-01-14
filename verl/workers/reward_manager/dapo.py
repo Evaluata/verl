@@ -53,14 +53,48 @@ class DAPORewardManager(AbstractRewardManager):
     def __call__(self, data: DataProto, return_dict: bool = False):
         """We will expand this function gradually based on the available datasets"""
 
-        # If there is rm score, we directly return rm score. Otherwise, we compute via rm_score_fn
+        # If there is rm score, apply DAPO-specific processing (overlong penalty + score for filter_groups)
         if "rm_scores" in data.batch.keys():
+            reward_tensor = data.batch["rm_scores"].clone()
+            reward_extra_info = defaultdict(list)
+
+            # Reuse the same valid_response_length calculation as rule-based path
+            prompt_ids = data.batch["prompts"]
+            prompt_len = prompt_ids.shape[-1]
+            attention_mask = data.batch["attention_mask"]
+            valid_response_lengths = attention_mask[:, prompt_len:].sum(dim=-1)
+
+            # Extract per-sequence scores (rm_scores has reward at last valid token)
+            seq_scores = reward_tensor.sum(dim=-1).tolist()
+
+            # Apply overlong buffer penalty if configured (same logic as rule-based path)
+            if self.overlong_buffer_cfg is not None and self.overlong_buffer_cfg.enable:
+                overlong_buffer_len = self.overlong_buffer_cfg.len
+                expected_len = self.max_resp_len - overlong_buffer_len
+                overlong_penalty_factor = self.overlong_buffer_cfg.penalty_factor
+
+                for i in range(len(data)):
+                    valid_response_length = valid_response_lengths[i].item()
+                    exceed_len = valid_response_length - expected_len
+                    overlong_reward = min(-exceed_len / overlong_buffer_len * overlong_penalty_factor, 0)
+
+                    # Add penalty to reward tensor at last valid position
+                    reward_tensor[i, int(valid_response_length) - 1] += overlong_reward
+
+                    # Adjust the score for filter_groups
+                    seq_scores[i] += overlong_reward
+
+                    if self.overlong_buffer_cfg.log:
+                        reward_extra_info["overlong_reward"].append(overlong_reward)
+                        reward_extra_info["overlong"].append(overlong_reward < 0)
+
+            # Populate score for filter_groups
+            reward_extra_info["score"] = seq_scores
+
             if return_dict:
-                reward_extra_keys = data.meta_info.get("reward_extra_keys", [])
-                reward_extra_info = {key: data.non_tensor_batch[key] for key in reward_extra_keys}
-                return {"reward_tensor": data.batch["rm_scores"], "reward_extra_info": reward_extra_info}
+                return {"reward_tensor": reward_tensor, "reward_extra_info": dict(reward_extra_info)}
             else:
-                return data.batch["rm_scores"]
+                return reward_tensor
 
         reward_tensor = torch.zeros_like(data.batch["responses"], dtype=torch.float32)
         reward_extra_info = defaultdict(list)

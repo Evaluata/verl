@@ -133,13 +133,17 @@ class TaskRunner:
         # - finally, we combine all the rewards together
         # - The reward type depends on the tag of the data
         if config.reward_model.enable:
-            if config.reward_model.strategy in {"fsdp", "fsdp2"}:
+            if config.reward_model.strategy == "genrm":
+                from verl.workers.genrm_worker import GenRMWorker
+                role_worker_mapping[Role.RewardModel] = ray.remote(GenRMWorker)
+            elif config.reward_model.strategy in {"fsdp", "fsdp2"}:
                 from verl.workers.fsdp_workers import RewardModelWorker
+                role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
             elif config.reward_model.strategy == "megatron":
                 from verl.workers.megatron_workers import RewardModelWorker
+                role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
             else:
-                raise NotImplementedError
-            role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
+                raise NotImplementedError(f"Unknown reward_model.strategy: {config.reward_model.strategy}")
             mapping[Role.RewardModel] = global_pool_id
 
         # reference model

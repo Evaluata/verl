@@ -1019,6 +1019,37 @@ class RayPPOTrainer:
                     )
                 batch: DataProto = DataProto.from_single_dict(batch_dict)
 
+                # if self.global_steps < 4:
+                #     log_file = "/tier1/_q4/evaluation/birdBrain/verl/training_batch_debug.log"
+                #     with open(log_file, "a") as f:
+                #         f.write(f"\n{'='*100}\n")
+                #         f.write(f"TRAINING BATCH {self.global_steps}:\n")
+                #         f.write(f"{'-'*100}\n")
+
+                #         # Get actual prompt text
+                #         if 'raw_prompt' in batch.non_tensor_batch:
+                #             raw_prompt = batch.non_tensor_batch['raw_prompt'][0]
+                #             f.write(f"Raw prompt:\n{raw_prompt}\n\n")
+
+                #         # Show where real tokens start (skip padding)
+                #         if 'input_ids' in batch.batch and 'attention_mask' in batch.batch:
+                #             first_ids = batch.batch['input_ids'][0]
+                #             first_mask = batch.batch['attention_mask'][0]
+
+                #             # Find where real tokens are (attention_mask == 1)
+                #             real_token_indices = (first_mask == 1).nonzero(as_tuple=True)[0]
+                #             if len(real_token_indices) > 0:
+                #                 start_idx = real_token_indices[0].item()
+                #                 end_idx = real_token_indices[-1].item() + 1
+                #                 real_tokens = first_ids[start_idx:end_idx]
+
+                #                 decoded_real = self.tokenizer.decode(real_tokens[:150])
+                #                 f.write(f"Decoded real tokens (first 150):\n{decoded_real}\n")
+                #                 f.write(f"Real token count: {len(real_tokens)}\n")
+                #                 f.write(f"Total tensor length: {len(first_ids)} (padding + real)\n")
+
+                #         f.write(f"{'='*100}\n\n")
+
                 # add uid to batch
                 batch.non_tensor_batch["uid"] = np.array(
                     [str(uuid.uuid4()) for _ in range(len(batch.batch))], dtype=object

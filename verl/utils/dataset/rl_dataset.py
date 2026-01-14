@@ -450,6 +450,38 @@ class RLHFDataset(Dataset):
         row_dict["index"] = index
         row_dict["tools_kwargs"] = tools_kwargs
         row_dict["interaction_kwargs"] = interaction_kwargs
+        # if item < 3:
+        #     import sys
+        #     print(f"\n{'='*100}", flush=True)
+        #     print(f"TRAINING EXAMPLE {item}:", flush=True)
+        #     print(f"{'-'*100}", flush=True)
+        #     print(f"Raw messages (before template):", flush=True)
+        #     print(f"{row_dict.get('raw_prompt', 'NOT AVAILABLE')}", flush=True)
+        #     print(f"\n{'-'*100}", flush=True)
+        #     print(f"After apply_chat_template:", flush=True)
+        #     print(f"{row_dict.get('full_prompts', 'NOT AVAILABLE')}", flush=True)
+        #     print(f"\n{'-'*100}", flush=True)
+        #     print(f"Decoded tokens (first 150):", flush=True)
+        #     print(f"{self.tokenizer.decode(row_dict['input_ids'][:150])}", flush=True)
+        #     print(f"\nTotal tokens: {len(row_dict['input_ids'])}", flush=True)
+        #     print(f"{'='*100}\n", flush=True)
+        #     sys.stdout.flush()
+        #     import os
+        #     log_file = f"/tier1/_q4/evaluation/birdBrain/verl/dataset_debug.log"
+        #     with open(log_file, "a") as f:
+        #         f.write(f"\n{'='*100}\n")
+        #         f.write(f"TRAINING EXAMPLE {item} (PID: {os.getpid()}):\n")
+        #         f.write(f"{'-'*100}\n")
+        #         f.write(f"Raw messages (before template):\n")
+        #         f.write(f"{row_dict.get('raw_prompt', 'NOT AVAILABLE')}\n")
+        #         f.write(f"\n{'-'*100}\n")
+        #         f.write(f"After apply_chat_template:\n")
+        #         f.write(f"{row_dict.get('full_prompts', 'NOT AVAILABLE')}\n")
+        #         f.write(f"\n{'-'*100}\n")
+        #         f.write(f"Decoded tokens (first 150):\n")
+        #         f.write(f"{self.tokenizer.decode(row_dict['input_ids'][:150])}\n")
+        #         f.write(f"\nTotal tokens: {len(row_dict['input_ids'])}\n")
+        #         f.write(f"{'='*100}\n\n")
         return row_dict
 
     def __getstate__(self):
